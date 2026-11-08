@@ -3,7 +3,7 @@
     "title": "Verification Cost Analysis of SLH-DSA Hypertrees with Single-Layer Hypercube Encoding for WOTS+",
     "authors": ["Kyubin Park", "Kisung Park"],
     "date": "2026-11-02",
-    "publication": "2026 Fall Comprehensive Conference of the Korea Institute of Information Technology (KIIT), accepted",
+    "publication": "2026 Fall Comprehensive Conference of the Korea Institute of Information Technology (KIIT) (accepted)",
     "publication_short": "KIIT 2026 Fall",
     "publication_types": ["paper-conference"],
     "abstract": "Recently, a method has been proposed to reduce the verification cost of one-time signatures using hypercube encoding, but its application to SPHINCS+ has not been explored. In this paper, we analyze, in terms of the number of hash calls, the cost of replacing the WOTS+ encoding in the SLH-DSA hypertree with a single-layer hypercube encoding. The analysis shows that, for the 128s and 128f parameter sets, the signature size and the number of signing hash calls increase, whereas the number of verification hash calls decreases.",
