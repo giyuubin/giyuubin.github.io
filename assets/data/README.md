@@ -41,7 +41,7 @@ the top, so an entry with no date never claims to be the latest news.
 
 ## `publications.json`
 
-Array, currently empty. One object per publication:
+Array. One object per publication:
 
 ```json
 {
@@ -62,6 +62,8 @@ Array, currently empty. One object per publication:
 `publication_types` uses CSL type names: `article-journal`, `paper-conference`,
 `manuscript` (preprint), `report`, `thesis`, `book`, `chapter`. The first entry
 decides which group heading the publication falls under.
+
+`award` is optional plain text, shown on its own line under the venue.
 
 `"Kyubin Park"` in `authors` is bolded automatically. `featured: true` promotes
 the item to the home page; everything appears on `/publications/` regardless.

@@ -698,6 +698,12 @@ code {
   font-weight: 700;
 }
 
+.pub-award {
+  font-size: var(--text-lead);
+  font-weight: 600;
+  color: var(--primary);
+}
+
 .pub-links {
   display: flex;
   flex-wrap: wrap;

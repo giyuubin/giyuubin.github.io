@@ -284,6 +284,9 @@
         ? '<div class="pub-venue"><em>' + escapeHtml(venue) + '</em>' +
           (year ? ', ' + year : '') + '</div>'
         : '') +
+      (pub.award
+        ? '<div class="pub-award">' + escapeHtml(pub.award) + '</div>'
+        : '') +
       (links.length
         ? '<div class="pub-links">' +
           links
