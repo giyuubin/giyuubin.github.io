@@ -2,7 +2,7 @@
   {
     "title": "ML-Based Static API Malware Detection System",
     "summary": "Lightweight static pre-filter that classifies PE files via IAT-based features, intended to run ahead of heavier dynamic analysis.",
-    "note": "AI Programming coursework, Gachon University",
+    "note": "AI Programming team project, Gachon University",
     "date": "",
     "tags": ["LightGBM", "Flask", "Python"],
     "url_code": "https://github.com/giyuubin/ML-Based-Static-API-Malware-Detection-System",

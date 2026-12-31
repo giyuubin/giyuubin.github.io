@@ -33,12 +33,14 @@
   </div>
 </nav>
 
-<div class="container">
-  <header class="page-header">
+<header class="page-header">
+  <div class="container">
     <h1 class="page-title">404</h1>
     <p class="page-subtitle">That page does not exist.</p>
-  </header>
+  </div>
+</header>
 
+<div class="container">
   <main id="main" class="section">
     <p>Try one of these instead:</p>
     <ul class="interest-list">
@@ -50,14 +52,16 @@
   </main>
 </div>
 
-<footer class="footer">
-  <div class="container">
-    &copy; Kyubin Park &middot;
-    <a href="https://github.com/giyuubin/giyuubin.github.io" target="_blank" rel="noopener">Source</a>
+<footer class="footer" id="contact">
+  <div class="container footer-inner">
+    <span id="footer-line">&copy; Kyubin Park</span>
+    <!-- Filled by assets/js/render.js from assets/data/profile.json -->
+    <span class="footer-links"><span id="footer-contact"></span><a href="https://github.com/giyuubin/giyuubin.github.io" target="_blank" rel="noopener">Source</a></span>
   </div>
 </footer>
 
 <script src="/assets/js/theme.js" defer></script>
+<script src="/assets/js/render.js" defer></script>
 
 </body>
 </html>

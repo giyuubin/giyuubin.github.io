@@ -1,10 +1,9 @@
 /* Content rendering.
  *
  * Every page is an empty shell; all content comes from /assets/data/*.json.
- * The important rule: if a collection is empty, its <section> AND its nav link
- * are removed from the document entirely. Adding one entry to the JSON brings
- * both back, in the right place, with no HTML edit. That is why
- * publications.json can ship as [].
+ * The important rule: if a collection is empty, its nav link is removed on every
+ * page, and its section on the home page goes with it. Adding one entry to the
+ * JSON brings both back, in the right place, with no HTML edit.
  *
  * Note: fetch() does not work over file://. Preview with a local server,
  * e.g. `python -m http.server`. */
@@ -59,8 +58,11 @@
     return escapeHtml(value);
   }
 
+  // no-cache still uses the cached copy, but asks the server first whether it
+  // changed. Without it an edit to the JSON can stay invisible through an
+  // ordinary reload. Resolves to null on failure, which is not the same as [].
   function fetchJSON(name) {
-    return fetch(DATA + name)
+    return fetch(DATA + name, { cache: 'no-cache' })
       .then(function (res) {
         if (!res.ok) throw new Error(name + ': HTTP ' + res.status);
         return res.json();
@@ -94,11 +96,9 @@
     return document.getElementById(id);
   }
 
-  /* Remove a collection's nav link wherever it appears. The home page links its
-     sections as anchors ("#publications"); the list pages link the same entries
-     as paths ("/publications/"). Both forms have to go or the nav changes shape
-     as you move around the site — an empty collection stays hidden on the home
-     page but its link is still sitting there on /news/ and /projects/. */
+  /* Remove a collection's nav link. The nav uses paths ("/publications/") on
+     every page; the anchor form is matched too, so a same-page link added later
+     cannot outlive its collection. */
   function dropNavLink(id) {
     var links = document.querySelectorAll(
       '.nav-links a[href="#' + id + '"], .nav-links a[href="/' + id + '/"]'
@@ -108,16 +108,16 @@
     });
   }
 
-  /* Remove a section and the nav link that points at it. */
+  /* Remove a home page section. Its nav link is a separate decision: a
+     collection with entries but nothing featured still has its own page. */
   function dropSection(id) {
     var section = el(id);
     if (section && section.parentNode) section.parentNode.removeChild(section);
-    dropNavLink(id);
   }
 
   /* ---------------------------------------------------------------- pieces */
 
-  function renderHero(profile) {
+  function renderHero(profile, hasPublications) {
     var host = el('hero');
     if (!host || !profile) return;
 
@@ -154,7 +154,12 @@
       '<h1 class="hero-name">' + escapeHtml(profile.name) + '</h1>' +
       '<p class="hero-role">' + escapeHtml(profile.role) + '</p>' +
       (orgs ? '<p class="hero-orgs">' + orgs + '</p>' : '') +
+      '<div class="hero-actions">' +
+      (hasPublications
+        ? '<a class="hero-cta" href="/publications/">Publications</a>'
+        : '') +
       (social ? '<div class="hero-social">' + social + '</div>' : '') +
+      '</div>' +
       '</div>';
 
     // The photo is optional, so the initials render first and are only
@@ -216,7 +221,14 @@
     }
   }
 
-  function newsItemHTML(item) {
+  function hostName(url) {
+    var m = /^https?:\/\/(?:www\.)?([^\/]+)/.exec(url || '');
+    return m ? m[1] : '';
+  }
+
+  /* full: the /news/ layout. The year is already the group heading there, so
+     the date is the month alone, and the link's host goes in the margin. */
+  function newsItemHTML(item, full) {
     var text = richText(item.title);
     if (item.url) {
       var external = item.url.indexOf('http') === 0;
@@ -225,18 +237,54 @@
         (external ? ' target="_blank" rel="noopener"' : '') + '>' +
         text + '</a>';
     }
+    var date = formatDate(item.date);
+    if (full) date = date.replace(/ \d{4}$/, '');
+    var source = full ? hostName(item.url) : '';
     return (
       '<li class="news-item">' +
-      '<div class="news-date">' + escapeHtml(formatDate(item.date)) + '</div>' +
+      '<div class="news-date">' + escapeHtml(date) + '</div>' +
       '<div class="news-text">' + text + '</div>' +
+      (source
+        ? '<div class="news-source">' + escapeHtml(source) + '</div>'
+        : '') +
       '</li>'
     );
   }
 
+  /* Items arrive sorted, so groups come out newest year first. */
+  function groupByYear(items, undatedLabel, listClass, itemHTML) {
+    var order = [];
+    var groups = {};
+    items.forEach(function (item) {
+      var year = (item.date || '').slice(0, 4) || undatedLabel;
+      if (!groups[year]) {
+        groups[year] = [];
+        order.push(year);
+      }
+      groups[year].push(item);
+    });
+
+    return order
+      .map(function (year) {
+        return (
+          '<section class="year-group">' +
+          '<h2 class="year-title">' + escapeHtml(year) + '</h2>' +
+          '<ul class="' + listClass + '">' +
+          groups[year]
+            .map(function (item) {
+              return itemHTML(item, true);
+            })
+            .join('') +
+          '</ul></section>'
+        );
+      })
+      .join('');
+  }
+
+  /* limit: that many newest items, flat (home). 0: everything, by year. */
   function renderNews(news, host, limit) {
     if (!host) return;
     var items = news.slice().sort(byDateDesc);
-    if (limit) items = items.slice(0, limit);
 
     var undated = items.filter(function (n) {
       return !n.date;
@@ -248,10 +296,18 @@
       );
     }
 
-    host.innerHTML = items.map(newsItemHTML).join('');
+    host.innerHTML = limit
+      ? items
+          .slice(0, limit)
+          .map(function (item) {
+            return newsItemHTML(item, false);
+          })
+          .join('')
+      : groupByYear(items, 'Undated', 'news-list', newsItemHTML);
   }
 
-  function publicationHTML(pub) {
+  /* full: include the abstract. */
+  function publicationHTML(pub, full) {
     var authors = (pub.authors || [])
       .map(function (a) {
         return a === ME
@@ -276,16 +332,13 @@
         title + '</a>';
     }
 
-    return (
-      '<li class="pub-item">' +
-      '<div class="pub-title">' + title + '</div>' +
-      (authors ? '<div class="pub-authors">' + authors + '</div>' : '') +
+    var aside =
+      (pub.award
+        ? '<div class="pub-award">' + escapeHtml(pub.award) + '</div>'
+        : '') +
       (venue
         ? '<div class="pub-venue"><em>' + escapeHtml(venue) + '</em>' +
           (year ? ', ' + year : '') + '</div>'
-        : '') +
-      (pub.award
-        ? '<div class="pub-award">' + escapeHtml(pub.award) + '</div>'
         : '') +
       (links.length
         ? '<div class="pub-links">' +
@@ -298,44 +351,36 @@
             })
             .join('') +
           '</div>'
+        : '');
+
+    return (
+      '<li class="pub-item">' +
+      '<div class="pub-main">' +
+      '<h3 class="pub-title">' + title + '</h3>' +
+      (authors ? '<div class="pub-authors">' + authors + '</div>' : '') +
+      (full && pub.abstract
+        ? '<p class="pub-abstract">' + richText(pub.abstract) + '</p>'
         : '') +
+      '</div>' +
+      (aside ? '<div class="pub-aside">' + aside + '</div>' : '') +
       '</li>'
     );
   }
 
-  /* groupBy: "year" on the full listing, "none" (flat) on the home page. */
-  function renderPublications(pubs, host, groupBy) {
+  /* limit: that many newest items, flat (home). 0: everything, by year. */
+  function renderPublications(pubs, host, limit) {
     if (!host) return;
     var items = pubs.slice().sort(byDateDesc);
-
-    if (groupBy !== 'year') {
-      host.innerHTML =
-        '<ul class="pub-list">' + items.map(publicationHTML).join('') + '</ul>';
-      return;
-    }
-
-    var order = [];
-    var groups = {};
-    items.forEach(function (p) {
-      var year = (p.date || '').slice(0, 4) || 'Unpublished';
-      if (!groups[year]) {
-        groups[year] = [];
-        order.push(year);
-      }
-      groups[year].push(p);
-    });
-
-    host.innerHTML = order
-      .map(function (year) {
-        return (
-          '<div class="pub-group">' +
-          '<h3 class="pub-group-title">' + escapeHtml(year) + '</h3>' +
-          '<ul class="pub-list">' +
-          groups[year].map(publicationHTML).join('') +
-          '</ul></div>'
-        );
-      })
-      .join('');
+    host.innerHTML = limit
+      ? '<ul class="pub-list">' +
+        items
+          .slice(0, limit)
+          .map(function (pub) {
+            return publicationHTML(pub, false);
+          })
+          .join('') +
+        '</ul>'
+      : groupByYear(items, 'Unpublished', 'pub-list', publicationHTML);
   }
 
   function projectHTML(project) {
@@ -359,14 +404,16 @@
 
     return (
       '<article class="card">' +
-      '<h3 class="card-title">' + title + '</h3>' +
+      '<div class="card-head">' +
+      '<h2 class="card-title">' + title + '</h2>' +
       (project.note
         ? '<div class="card-note">' + escapeHtml(project.note) + '</div>'
         : '') +
+      '</div>' +
+      '<div class="card-body">' +
       (project.summary
         ? '<p class="card-summary">' + richText(project.summary) + '</p>'
         : '') +
-      '<div class="card-footer">' +
       (tags ? '<div class="tags">' + tags + '</div>' : '') +
       (links.length
         ? '<div class="card-links">' +
@@ -389,113 +436,70 @@
     host.innerHTML = projects.map(projectHTML).join('');
   }
 
-  function renderContact(profile) {
-    var host = el('contact-list');
-    if (!host || !profile) return;
+  function renderFooter(profile) {
+    var line = el('footer-line');
+    if (line) {
+      line.innerHTML =
+        '&copy; ' + new Date().getFullYear() + ' ' +
+        escapeHtml((profile && profile.name) || ME);
+    }
 
-    var rows = [];
-    if (profile.email) {
-      rows.push([
-        'Email',
+    var contact = el('footer-contact');
+    if (contact && profile && profile.email) {
+      contact.innerHTML =
         '<a href="mailto:' + attr(profile.email) + '">' +
-          escapeHtml(profile.email) + '</a>'
-      ]);
+        escapeHtml(profile.email) + '</a>';
     }
-    var org = (profile.organizations || [])[0];
-    if (org) {
-      rows.push([
-        'Lab',
-        org.url
-          ? '<a href="' + attr(org.url) + '" target="_blank" rel="noopener">' +
-            escapeHtml(org.name) + '</a>'
-          : escapeHtml(org.name)
-      ]);
-    }
-
-    host.innerHTML = rows
-      .map(function (r) {
-        return (
-          '<li><span class="contact-label">' + r[0] + '</span>' +
-          '<span>' + r[1] + '</span></li>'
-        );
-      })
-      .join('');
-  }
-
-  function renderFooterYear(profile) {
-    var host = el('footer-line');
-    if (!host) return;
-    host.innerHTML =
-      '&copy; ' + new Date().getFullYear() + ' ' +
-      escapeHtml((profile && profile.name) || 'Kyubin Park');
   }
 
   /* ----------------------------------------------------------------- pages */
 
-  function renderHome() {
-    return Promise.all([
-      fetchJSON('profile.json'),
-      fetchJSON('news.json'),
-      fetchJSON('publications.json'),
-      fetchJSON('projects.json')
-    ]).then(function (results) {
-      var profile = results[0];
-      var news = results[1] || [];
-      var pubs = results[2] || [];
-      var projects = results[3] || [];
-
-      renderHero(profile);
-      renderAbout(profile);
-      renderContact(profile);
-      renderFooterYear(profile);
-
-      if (news.length) {
-        renderNews(news, el('news-list'), 5);
-        if (news.length <= 5) {
-          var moreNews = el('news-more');
-          if (moreNews) moreNews.style.display = 'none';
-        }
-      } else {
-        dropSection('news');
-      }
-
-      var featuredPubs = pubs.filter(function (p) {
-        return p.featured !== false;
-      });
-      if (featuredPubs.length) {
-        renderPublications(featuredPubs.slice(0, 5), el('publications-list'), 'none');
-        if (pubs.length <= 5) {
-          var morePubs = el('publications-more');
-          if (morePubs) morePubs.style.display = 'none';
-        }
-      } else {
-        dropSection('publications');
-      }
-
-      var featuredProjects = projects.filter(function (p) {
-        return p.featured !== false;
-      });
-      if (featuredProjects.length) {
-        renderProjects(featuredProjects, el('projects-list'));
-        if (projects.length <= featuredProjects.length) {
-          var moreProjects = el('projects-more');
-          if (moreProjects) moreProjects.style.display = 'none';
-        }
-      } else {
-        dropSection('projects');
-      }
-    });
-  }
-
   var COLLECTIONS = ['news', 'publications', 'projects'];
 
-  function renderListPage(collection) {
+  function renderHome(profile, data) {
+    renderHero(profile, data.publications.length > 0);
+    renderAbout(profile);
+
+    if (data.news.length) renderNews(data.news, el('news-list'), 3);
+    else dropSection('news');
+
+    var featured = data.publications.filter(function (p) {
+      return p.featured !== false;
+    });
+    if (featured.length) {
+      renderPublications(featured, el('publications-list'), 3);
+    } else {
+      dropSection('publications');
+    }
+  }
+
+  function renderListPage(collection, items, failed) {
     var host = el('page-list');
     var empty = el('page-empty');
 
-    /* Every collection is fetched, not just this page's, so the nav can be
-       pruned the same way the home page prunes it. They are a few hundred bytes
-       each and already cached from the home page in the common case. */
+    if (!items.length) {
+      if (host) host.style.display = 'none';
+      if (empty) {
+        if (failed) {
+          empty.textContent =
+            'This list could not be loaded. Reload the page to try again.';
+        }
+        empty.style.display = 'block';
+      }
+      return;
+    }
+    if (empty) empty.style.display = 'none';
+
+    if (collection === 'news') renderNews(items, host, 0);
+    else if (collection === 'publications') renderPublications(items, host, 0);
+    else if (collection === 'projects') renderProjects(items, host);
+  }
+
+  /* Every page fetches every collection, not just the one it lists, so the nav
+     is pruned identically everywhere. They are a few hundred bytes each. An
+     empty collection loses even the link to the page you are standing on; that
+     page is still reachable by URL and explains itself with its empty state. */
+  function renderPage() {
     return Promise.all(
       [fetchJSON('profile.json')].concat(
         COLLECTIONS.map(function (name) {
@@ -503,48 +507,35 @@
         })
       )
     ).then(function (results) {
-      renderFooterYear(results[0]);
-
-      var byName = {};
+      var profile = results[0];
+      var data = {};
+      var failed = {};
       COLLECTIONS.forEach(function (name, i) {
-        byName[name] = results[i + 1] || [];
+        // A failed request says nothing about the collection, so the link stays.
+        var loaded = results[i + 1];
+        data[name] = loaded || [];
+        if (loaded && !loaded.length) dropNavLink(name);
+        if (!loaded) failed[name] = true;
       });
 
-      /* Keep the nav identical to the home page's: a collection with no entries
-         has no link anywhere, including the link to the page you are standing
-         on. That page is still reachable by URL and explains itself with its
-         empty state, so nothing is stranded. */
-      COLLECTIONS.forEach(function (name) {
-        if (!byName[name].length) dropNavLink(name);
-      });
+      renderFooter(profile);
 
-      var items = byName[collection] || [];
-
-      if (!items.length) {
-        if (host) host.style.display = 'none';
-        if (empty) empty.style.display = 'block';
-        return;
+      var collection = document.body.getAttribute('data-collection');
+      if (collection) {
+        renderListPage(collection, data[collection] || [], failed[collection]);
       }
-      if (empty) empty.style.display = 'none';
-
-      if (collection === 'news') renderNews(items, host, 0);
-      else if (collection === 'publications')
-        renderPublications(items, host, 'year');
-      else if (collection === 'projects') renderProjects(items, host);
+      else if (el('hero')) renderHome(profile, data);
     });
   }
 
   function start() {
-    var collection = document.body.getAttribute('data-collection');
-    var job = collection ? renderListPage(collection) : renderHome();
-
-    job
+    renderPage()
       .catch(function (err) {
         console.error('Rendering failed', err);
       })
       .then(function () {
-        // Sections may have been removed above, so the scroll-spy has to be
-        // (re)built against the final DOM.
+        // Does nothing while the nav has no same-page anchors. If one is added,
+        // the spy has to be (re)built against the final DOM.
         if (typeof window.initScrollSpy === 'function') window.initScrollSpy();
       });
   }

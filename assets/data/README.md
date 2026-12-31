@@ -8,9 +8,9 @@ script if the publication list ever outgrows a static site.
 
 ## Conditional rendering
 
-If any of these arrays is empty, the matching section **and its navigation
-link disappear from the page entirely**. Adding one entry brings both back —
-no HTML edits needed. `publications.json` ships empty for exactly this reason.
+If any of these arrays is empty, its navigation link disappears from every page,
+along with its home page section (news and publications have one). Adding one entry
+brings both back — no HTML edits needed.
 
 ---
 
@@ -18,7 +18,7 @@ no HTML edits needed. `publications.json` ships empty for exactly this reason.
 
 Object. `avatar` points at `/assets/img/profile.jpg`; if that file is missing,
 the site falls back to a circle with `initials` in it. `bio` is an array of
-paragraphs. `social[].icon` accepts `envelope` and `github` (inline SVG — add
+paragraphs. `email` also appears in every page's footer. `social[].icon` accepts `envelope` and `github` (inline SVG — add
 new icons to the `ICONS` map in `assets/js/render.js`).
 
 ## `news.json`
@@ -35,6 +35,8 @@ Array, one object per item.
 re-enables the three tags above, so `&mdash;` reaches the page as the literal
 text `&mdash;`. Type the character itself — `—`, `·`, `→`. The same applies to
 every other rich-text field on this page.
+
+The home page shows the newest three; `/news/` lists everything by year.
 
 Sorted newest first. Undated items sink to the bottom rather than floating to
 the top, so an entry with no date never claims to be the latest news.
@@ -60,13 +62,16 @@ Array. One object per publication:
 ```
 
 `publication_types` uses CSL type names: `article-journal`, `paper-conference`,
-`manuscript` (preprint), `report`, `thesis`, `book`, `chapter`. The first entry
-decides which group heading the publication falls under.
+`manuscript` (preprint), `report`, `thesis`, `book`, `chapter`. The field is
+kept for migration and is not displayed; `/publications/` groups by year.
+
+`abstract` is shown on `/publications/` only.
 
 `award` is optional plain text, shown on its own line under the venue.
 
-`"Kyubin Park"` in `authors` is bolded automatically. `featured: true` promotes
-the item to the home page; everything appears on `/publications/` regardless.
+`"Kyubin Park"` in `authors` is bolded automatically. Up to three
+publications appear on the home page, newest first; `featured: false` keeps one
+off it. Everything appears on `/publications/` regardless.
 
 ## `projects.json`
 
@@ -78,4 +83,4 @@ the item to the home page; everything appears on `/publications/` regardless.
 | `tags`      | Array of strings, rendered as pills.                |
 | `url_code`  | Repository link.                                    |
 | `url_project` | Optional live/demo link.                          |
-| `featured`  | `true` shows it on the home page.                   |
+| `featured`  | Currently unused: projects are only on `/projects/`. |

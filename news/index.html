@@ -38,11 +38,10 @@
   <div class="nav-inner">
     <a href="/" class="nav-brand">Kyubin Park</a>
     <div class="nav-links" id="navLinks">
-      <a href="/#about">About</a>
+      <a href="/">About</a>
       <a href="/news/" class="is-active" aria-current="page">News</a>
       <a href="/publications/">Publications</a>
       <a href="/projects/">Projects</a>
-      <a href="/#contact">Contact</a>
     </div>
     <div class="nav-controls">
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme"></button>
@@ -56,23 +55,25 @@
 </nav>
 <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
 
-<div class="container">
-  <header class="page-header">
-    <a class="back-link" href="/">&larr; Back to home</a>
+<header class="page-header">
+  <div class="container">
     <h1 class="page-title">News</h1>
     <p class="page-subtitle">Updates, seminars, and lab activity.</p>
-  </header>
+  </div>
+</header>
 
+<div class="container">
   <main id="main" class="section">
-    <ul class="news-list" id="page-list"></ul>
+    <div id="page-list"></div>
     <p class="empty-state" id="page-empty" style="display:none">No news yet.</p>
   </main>
 </div>
 
-<footer class="footer">
-  <div class="container">
-    <span id="footer-line">&copy; Kyubin Park</span> &middot;
-    <a href="https://github.com/giyuubin/giyuubin.github.io" target="_blank" rel="noopener">Source</a>
+<footer class="footer" id="contact">
+  <div class="container footer-inner">
+    <span id="footer-line">&copy; Kyubin Park</span>
+    <!-- Filled by assets/js/render.js from assets/data/profile.json -->
+    <span class="footer-links"><span id="footer-contact"></span><a href="https://github.com/giyuubin/giyuubin.github.io" target="_blank" rel="noopener">Source</a></span>
   </div>
 </footer>
 

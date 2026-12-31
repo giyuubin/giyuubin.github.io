@@ -16,14 +16,14 @@
 })();
 </script>
 <title>Kyubin Park</title>
-<meta name="description" content="Kyubin Park — undergraduate researcher at the Information Security and Privacy Lab, Gachon University. Post-quantum cryptography, applied cryptography, and trustworthy AI.">
+<meta name="description" content="Kyubin Park — undergraduate researcher at the Information Security and Privacy Lab, Gachon University. Post-quantum cryptography and applied cryptography.">
 <meta name="author" content="Kyubin Park">
 <meta name="theme-color" content="#0b2545">
 <link rel="canonical" href="https://giyuubin.github.io/">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kyubin Park">
-<meta property="og:description" content="Undergraduate researcher at the Information Security and Privacy Lab, Gachon University. Post-quantum cryptography, applied cryptography, and trustworthy AI.">
+<meta property="og:description" content="Undergraduate researcher at the Information Security and Privacy Lab, Gachon University. Post-quantum cryptography and applied cryptography.">
 <meta property="og:url" content="https://giyuubin.github.io/">
 <meta name="twitter:card" content="summary">
 
@@ -48,8 +48,7 @@
   },
   "knowsAbout": [
     "Post-Quantum Cryptography",
-    "Applied Cryptography",
-    "Trustworthy AI"
+    "Applied Cryptography"
   ],
   "sameAs": ["https://github.com/giyuubin"]
 }
@@ -63,11 +62,10 @@
   <div class="nav-inner">
     <a href="/" class="nav-brand">Kyubin Park</a>
     <div class="nav-links" id="navLinks">
-      <a href="#about">About</a>
-      <a href="#news">News</a>
-      <a href="#publications">Publications</a>
-      <a href="#projects">Projects</a>
-      <a href="#contact">Contact</a>
+      <a href="/" class="is-active" aria-current="page">About</a>
+      <a href="/news/">News</a>
+      <a href="/publications/">Publications</a>
+      <a href="/projects/">Projects</a>
     </div>
     <div class="nav-controls">
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme"></button>
@@ -81,60 +79,57 @@
 </nav>
 <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
 
-<div class="container">
+<main id="main">
 
-  <!-- Filled by assets/js/render.js from assets/data/profile.json -->
-  <header class="hero" id="hero"></header>
+<header class="hero">
+  <div class="container hero-inner">
+    <!-- Filled by assets/js/render.js from assets/data/profile.json -->
+    <div class="hero-intro" id="hero"></div>
 
-  <main id="main">
-
-    <section class="section" id="about">
-      <h2 class="section-title">About</h2>
-      <div class="about-bio" id="about-bio"></div>
-      <div class="about-grid">
-        <div>
-          <h3 class="about-heading">Interests</h3>
-          <ul class="interest-list" id="interests"></ul>
-        </div>
-        <div>
-          <h3 class="about-heading">Education</h3>
-          <div id="education"></div>
-        </div>
-      </div>
+    <section class="hero-about" id="about">
+      <h2 class="hero-about-title">About</h2>
+      <div id="about-bio"></div>
     </section>
+  </div>
+</header>
 
-    <section class="section" id="news">
-      <h2 class="section-title">News</h2>
-      <ul class="news-list" id="news-list"></ul>
-      <p class="section-more" id="news-more"><a href="/news/">All news &rarr;</a></p>
+<div class="container home">
+
+  <div class="home-facts">
+    <section>
+      <h2 class="about-heading">Interests</h2>
+      <ul class="interest-list" id="interests"></ul>
     </section>
+    <section>
+      <h2 class="about-heading">Education</h2>
+      <div id="education"></div>
+    </section>
+  </div>
 
-    <!-- Removed from the DOM, along with its nav link, whenever
-         assets/data/publications.json is empty. -->
-    <section class="section" id="publications">
-      <h2 class="section-title">Publications</h2>
+  <!-- Highlights only; the full lists are their own pages. A tile is removed
+       when it has nothing to show, and the other one takes the full width. -->
+  <div class="home-tiles">
+    <section class="tile" id="publications">
+      <h2 class="section-title">Selected Publications</h2>
       <div id="publications-list"></div>
-      <p class="section-more" id="publications-more"><a href="/publications/">All publications &rarr;</a></p>
+      <p class="section-more"><a href="/publications/">All publications &rarr;</a></p>
     </section>
 
-    <section class="section" id="projects">
-      <h2 class="section-title">Projects</h2>
-      <div class="project-grid" id="projects-list"></div>
-      <p class="section-more" id="projects-more"><a href="/projects/">All projects &rarr;</a></p>
+    <section class="tile" id="news">
+      <h2 class="section-title">Recent News</h2>
+      <ul class="news-list" id="news-list"></ul>
+      <p class="section-more"><a href="/news/">All news &rarr;</a></p>
     </section>
+  </div>
 
-    <section class="section" id="contact">
-      <h2 class="section-title">Contact</h2>
-      <ul class="contact-list" id="contact-list"></ul>
-    </section>
-
-  </main>
 </div>
+</main>
 
-<footer class="footer">
-  <div class="container">
-    <span id="footer-line">&copy; Kyubin Park</span> &middot;
-    <a href="https://github.com/giyuubin/giyuubin.github.io" target="_blank" rel="noopener">Source</a>
+<footer class="footer" id="contact">
+  <div class="container footer-inner">
+    <span id="footer-line">&copy; Kyubin Park</span>
+    <!-- Filled by assets/js/render.js from assets/data/profile.json -->
+    <span class="footer-links"><span id="footer-contact"></span><a href="https://github.com/giyuubin/giyuubin.github.io" target="_blank" rel="noopener">Source</a></span>
   </div>
 </footer>
 
