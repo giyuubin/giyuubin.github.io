@@ -541,7 +541,7 @@ code {
 }
 
 #about-bio {
-  min-height: 10.5rem;
+  min-height: 9.5rem;
 }
 
 #interests,
@@ -857,6 +857,15 @@ code {
 }
 
 /* Projects ---------------------------------------------------------------- */
+.project-groups {
+  display: grid;
+  gap: 3rem;
+}
+
+.project-list .section-title {
+  margin-bottom: 0;
+}
+
 .project-list {
   display: grid;
   gap: 1.5rem;
@@ -1119,6 +1128,16 @@ code {
     border-bottom: none;
   }
 
+  .hero-inner {
+    padding-block: 2rem;
+    row-gap: 1.5rem;
+  }
+
+  .about-facts {
+    margin-top: 1.5rem;
+    row-gap: 1.25rem;
+  }
+
   .hero-intro {
     min-height: 26rem;
   }
@@ -1157,13 +1176,28 @@ code {
   }
 
   #about-bio {
-    min-height: 19.25rem;
+    min-height: 14.5rem;
   }
 }
 
 /* --------------------------------------------------------------------------
    9. Motion & print
    -------------------------------------------------------------------------- */
+@media (scripting: none) {
+  .nav-controls,
+  .nav-toggle,
+  .nav-links,
+  .hero-about,
+  .home-band {
+    display: none;
+  }
+
+  .hero-intro {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

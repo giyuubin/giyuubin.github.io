@@ -18,9 +18,8 @@
     var scrollY = 0;
 
     function focusables() {
-      return [toggle]
-        .concat(Array.prototype.slice.call(links.querySelectorAll('a')))
-        .concat([themeToggle])
+      return Array.prototype.slice.call(links.querySelectorAll('a'))
+        .concat([themeToggle, toggle])
         .filter(Boolean);
     }
 

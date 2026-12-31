@@ -65,7 +65,9 @@ Array. One object per publication:
 `manuscript` (preprint), `report`, `thesis`, `book`, `chapter`. The field is
 kept for migration and is not displayed; `/publications/` groups by year.
 
-`abstract` is shown on `/publications/` only.
+`abstract` is shown on `/publications/` only. Set a unique, stable `slug`
+(lowercase letters, digits and hyphens) for home and news links to
+`/publications/#slug`.
 
 `publication_short` is the small tag beside the title, so keep it short. It is
 left out when `publication` is empty, because the short name is then the venue.
@@ -81,6 +83,8 @@ off it. Everything appears on `/publications/` regardless.
 | Field       | Notes                                              |
 |-------------|-----------------------------------------------------|
 | `title`     | Required.                                           |
+| `category`  | Section heading. Groups follow first appearance in the array. |
+| `url_slides` | Optional link to seminar materials.                |
 | `summary`   | One or two sentences.                               |
 | `note`      | Small muted line — context, e.g. coursework.        |
 | `tags`      | Array of strings, rendered as pills.                |

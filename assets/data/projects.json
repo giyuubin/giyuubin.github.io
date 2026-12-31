@@ -1,5 +1,18 @@
 [
   {
+    "title": "Post-Quantum Cryptography",
+    "category": "Seminars",
+    "note": "Jul 2026 – Oct 2026",
+    "url_slides": "https://github.com/giyuubin/PQC"
+  },
+  {
+    "title": "Modern Cryptography",
+    "category": "Seminars",
+    "note": "Mar 2026 – Jul 2026",
+    "url_slides": "https://github.com/giyuubin/Modern-Cryptography"
+  },
+  {
+    "category": "Course Projects",
     "title": "ML-Based Static API Malware Detection System",
     "summary": "Lightweight static pre-filter that classifies PE files via IAT-based features, intended to run ahead of heavier dynamic analysis.",
     "note": "AI Programming team project, Gachon University",
@@ -9,9 +22,9 @@
     "featured": true
   },
   {
+    "category": "Side Projects",
     "title": "Dodecaphonism",
     "summary": "A twelve-tone (dodecaphonic) composition helper in Python — a small tool built outside of security work.",
-    "note": "Side project",
     "date": "",
     "tags": ["Python"],
     "url_code": "https://github.com/giyuubin/Dodecaphonism",

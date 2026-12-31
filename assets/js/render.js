@@ -324,12 +324,16 @@
     var tag = pub.publication ? pub.publication_short : '';
 
     var links = [];
+    var detail = !full && pub.slug ? '/publications/#' + pub.slug : '';
+    if (detail && pub.abstract) links.push(['Abstract', detail]);
     if (pub.url_pdf) links.push(['PDF', pub.url_pdf]);
     if (pub.doi) links.push(['DOI', 'https://doi.org/' + pub.doi]);
     if (pub.url_code) links.push(['Code', pub.url_code]);
 
     var title = escapeHtml(pub.title);
-    if (pub.url_pdf || pub.doi) {
+    if (detail) {
+      title = '<a href="' + attr(detail) + '">' + title + '</a>';
+    } else if (pub.url_pdf || pub.doi) {
       var primary = pub.url_pdf || 'https://doi.org/' + pub.doi;
       title =
         '<a href="' + attr(primary) + '" target="_blank" rel="noopener">' +
@@ -350,7 +354,8 @@
             .map(function (l) {
               return (
                 '<a class="pub-link" href="' + attr(l[1]) +
-                '" target="_blank" rel="noopener">' + l[0] + '</a>'
+                '"' + (l[1] === detail ? '' : ' target="_blank" rel="noopener"') +
+                '>' + l[0] + '</a>'
               );
             })
             .join('') +
@@ -358,7 +363,7 @@
         : '');
 
     return (
-      '<li class="pub-item">' +
+      '<li class="pub-item"' + (full && pub.slug ? ' id="' + attr(pub.slug) + '"' : '') + '>' +
       (tag
         ? '<div class="pub-tag"><span>' + escapeHtml(tag) + '</span></div>'
         : '') +
@@ -398,11 +403,12 @@
       .join('');
 
     var links = [];
+    if (project.url_slides) links.push(['Seminar materials &rarr;', project.url_slides]);
     if (project.url_code) links.push(['Code &rarr;', project.url_code]);
     if (project.url_project) links.push(['Project &rarr;', project.url_project]);
 
     var title = escapeHtml(project.title);
-    var primary = project.url_code || project.url_project;
+    var primary = project.url_slides || project.url_code || project.url_project;
     if (primary) {
       title =
         '<a href="' + attr(primary) + '" target="_blank" rel="noopener">' +
@@ -412,7 +418,7 @@
     return (
       '<article class="card">' +
       '<div class="card-head">' +
-      '<h2 class="card-title">' + title + '</h2>' +
+      '<h3 class="card-title">' + title + '</h3>' +
       (project.note
         ? '<div class="card-note">' + escapeHtml(project.note) + '</div>'
         : '') +
@@ -440,7 +446,20 @@
 
   function renderProjects(projects, host) {
     if (!host) return;
-    host.innerHTML = projects.map(projectHTML).join('');
+    var groups = new Map();
+    projects.forEach(function (project) {
+      var category = project.category || 'Other Projects';
+      if (!groups.has(category)) groups.set(category, []);
+      groups.get(category).push(project);
+    });
+    var sections = [];
+    groups.forEach(function (items, category) {
+      sections.push(
+        '<section class="project-list"><h2 class="section-title">' +
+        escapeHtml(category) + '</h2>' + items.map(projectHTML).join('') + '</section>'
+      );
+    });
+    host.innerHTML = sections.join('');
   }
 
   function renderFooter(profile) {
@@ -463,20 +482,16 @@
 
   var COLLECTIONS = ['news', 'publications', 'projects'];
 
-  function renderHome(profile, data) {
-    renderHero(profile);
-    renderAbout(profile);
-
-    if (data.news.length) renderNews(data.news, el('news-list'), 3);
-    else dropSection('news');
-
-    var featured = data.publications.filter(function (p) {
-      return p.featured !== false;
-    });
-    if (featured.length) {
-      renderPublications(featured, el('publications-list'), 3);
-    } else {
-      dropSection('publications');
+  function renderHomeCollection(name, items) {
+    if (name === 'news') {
+      if (items.length) renderNews(items, el('news-list'), 3);
+      else dropSection('news');
+    } else if (name === 'publications') {
+      var featured = items.filter(function (p) {
+        return p.featured !== false;
+      });
+      if (featured.length) renderPublications(featured, el('publications-list'), 3);
+      else dropSection('publications');
     }
   }
 
@@ -507,32 +522,36 @@
      empty collection loses even the link to the page you are standing on; that
      page is still reachable by URL and explains itself with its empty state. */
   function renderPage() {
-    return Promise.all(
-      [fetchJSON('profile.json')].concat(
-        COLLECTIONS.map(function (name) {
-          return fetchJSON(name + '.json');
-        })
-      )
-    ).then(function (results) {
-      var profile = results[0];
-      var data = {};
-      var failed = {};
-      COLLECTIONS.forEach(function (name, i) {
-        // A failed request says nothing about the collection, so the link stays.
-        var loaded = results[i + 1];
-        data[name] = loaded || [];
-        if (loaded && !loaded.length) dropNavLink(name);
-        if (!loaded) failed[name] = true;
-      });
-
+    var collection = document.body.getAttribute('data-collection');
+    var home = el('hero');
+    var profileReady = fetchJSON('profile.json').then(function (profile) {
       renderFooter(profile);
-
-      var collection = document.body.getAttribute('data-collection');
-      if (collection) {
-        renderListPage(collection, data[collection] || [], failed[collection]);
+      if (home) {
+        renderHero(profile);
+        renderAbout(profile);
       }
-      else if (el('hero')) renderHome(profile, data);
     });
+
+    var lists = COLLECTIONS.map(function (name) {
+      return fetchJSON(name + '.json').then(function (items) {
+        // Only a successful empty response removes a nav link.
+        if (items && !items.length) dropNavLink(name);
+        if (collection === name) {
+          renderListPage(name, items || [], !items);
+          // The browser may have looked for the fragment before JSON arrived.
+          if (name === 'publications' && location.hash) {
+            var target = el(location.hash.slice(1));
+            if (target && target.classList.contains('pub-item')) {
+              target.scrollIntoView({ behavior: 'instant' });
+            }
+          }
+        } else if (home) {
+          renderHomeCollection(name, items || []);
+        }
+      });
+    });
+    // Only scroll-spy initialization waits for all sections.
+    return Promise.all([profileReady].concat(lists));
   }
 
   function start() {
