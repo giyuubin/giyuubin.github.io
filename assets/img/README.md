@@ -25,3 +25,6 @@ metadata when replacing it: phone photos can carry a location.
 
 If this file is missing the hero falls back to a circle showing the `initials`
 from `assets/data/profile.json`, so a broken image never appears.
+
+`og-card.png` — 1200×630 Open Graph / Twitter share card referenced by
+`og:image` and `twitter:image` across the site pages.
