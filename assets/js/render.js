@@ -117,17 +117,21 @@
 
   /* ---------------------------------------------------------------- pieces */
 
-  function renderHero(profile, hasPublications) {
+  function renderHero(profile) {
     var host = el('hero');
     if (!host || !profile) return;
 
     var orgs = (profile.organizations || [])
       .map(function (o) {
-        return o.url
-          ? '<a href="' + attr(o.url) + '">' + escapeHtml(o.name) + '</a>'
-          : escapeHtml(o.name);
+        return (
+          '<li>' +
+          (o.url
+            ? '<a href="' + attr(o.url) + '">' + escapeHtml(o.name) + '</a>'
+            : escapeHtml(o.name)) +
+          '</li>'
+        );
       })
-      .join(' &middot; ');
+      .join('');
 
     var social = (profile.social || [])
       .filter(function (s) {
@@ -153,13 +157,8 @@
       '<div class="hero-body">' +
       '<h1 class="hero-name">' + escapeHtml(profile.name) + '</h1>' +
       '<p class="hero-role">' + escapeHtml(profile.role) + '</p>' +
-      (orgs ? '<p class="hero-orgs">' + orgs + '</p>' : '') +
-      '<div class="hero-actions">' +
-      (hasPublications
-        ? '<a class="hero-cta" href="/publications/">Publications</a>'
-        : '') +
+      (orgs ? '<ul class="hero-orgs">' + orgs + '</ul>' : '') +
       (social ? '<div class="hero-social">' + social + '</div>' : '') +
-      '</div>' +
       '</div>';
 
     // The photo is optional, so the initials render first and are only
@@ -172,8 +171,8 @@
     var probe = new Image();
     probe.onload = function () {
       probe.alt = profile.name || '';
-      probe.width = 160;
-      probe.height = 160;
+      probe.width = 240;
+      probe.height = 240;
       slot.innerHTML = '';
       slot.appendChild(probe);
     };
@@ -319,6 +318,9 @@
     var venue = pub.publication || pub.publication_short || '';
     var year = (pub.date || '').slice(0, 4);
 
+    // Only when the full name is shown too; otherwise it would say it twice.
+    var tag = pub.publication ? pub.publication_short : '';
+
     var links = [];
     if (pub.url_pdf) links.push(['PDF', pub.url_pdf]);
     if (pub.doi) links.push(['DOI', 'https://doi.org/' + pub.doi]);
@@ -355,6 +357,9 @@
 
     return (
       '<li class="pub-item">' +
+      (tag
+        ? '<div class="pub-tag"><span>' + escapeHtml(tag) + '</span></div>'
+        : '') +
       '<div class="pub-main">' +
       '<h3 class="pub-title">' + title + '</h3>' +
       (authors ? '<div class="pub-authors">' + authors + '</div>' : '') +
@@ -457,7 +462,7 @@
   var COLLECTIONS = ['news', 'publications', 'projects'];
 
   function renderHome(profile, data) {
-    renderHero(profile, data.publications.length > 0);
+    renderHero(profile);
     renderAbout(profile);
 
     if (data.news.length) renderNews(data.news, el('news-list'), 3);

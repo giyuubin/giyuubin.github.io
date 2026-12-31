@@ -67,6 +67,9 @@ kept for migration and is not displayed; `/publications/` groups by year.
 
 `abstract` is shown on `/publications/` only.
 
+`publication_short` is the small tag beside the title, so keep it short. It is
+left out when `publication` is empty, because the short name is then the venue.
+
 `award` is optional plain text, shown on its own line under the venue.
 
 `"Kyubin Park"` in `authors` is bolded automatically. Up to three

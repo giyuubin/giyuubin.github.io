@@ -87,42 +87,40 @@
     <div class="hero-intro" id="hero"></div>
 
     <section class="hero-about" id="about">
-      <h2 class="hero-about-title">About</h2>
+      <h2 class="section-title">About</h2>
       <div id="about-bio"></div>
+      <div class="about-facts">
+        <div>
+          <h3 class="about-heading">Interests</h3>
+          <ul class="interest-list" id="interests"></ul>
+        </div>
+        <div>
+          <h3 class="about-heading">Education</h3>
+          <div id="education"></div>
+        </div>
+      </div>
     </section>
   </div>
 </header>
 
-<div class="container home">
-
-  <div class="home-facts">
-    <section>
-      <h2 class="about-heading">Interests</h2>
-      <ul class="interest-list" id="interests"></ul>
-    </section>
-    <section>
-      <h2 class="about-heading">Education</h2>
-      <div id="education"></div>
-    </section>
+<!-- Full-width bands whose ground alternates by position, so the pattern holds
+     when render.js removes one that has nothing to show. -->
+<!-- Highlights only; the full lists are their own pages. -->
+<section class="home-band" id="publications">
+  <div class="container home-row">
+    <h2 class="section-title">Selected Publications</h2>
+    <div class="home-content" id="publications-list"></div>
+    <p class="section-more"><a href="/publications/">All publications &rarr;</a></p>
   </div>
+</section>
 
-  <!-- Highlights only; the full lists are their own pages. A tile is removed
-       when it has nothing to show, and the other one takes the full width. -->
-  <div class="home-tiles">
-    <section class="tile" id="publications">
-      <h2 class="section-title">Selected Publications</h2>
-      <div id="publications-list"></div>
-      <p class="section-more"><a href="/publications/">All publications &rarr;</a></p>
-    </section>
-
-    <section class="tile" id="news">
-      <h2 class="section-title">Recent News</h2>
-      <ul class="news-list" id="news-list"></ul>
-      <p class="section-more"><a href="/news/">All news &rarr;</a></p>
-    </section>
+<section class="home-band" id="news">
+  <div class="container home-row">
+    <h2 class="section-title">Recent News</h2>
+    <ul class="home-content news-list" id="news-list"></ul>
+    <p class="section-more"><a href="/news/">All news &rarr;</a></p>
   </div>
-
-</div>
+</section>
 </main>
 
 <footer class="footer" id="contact">
