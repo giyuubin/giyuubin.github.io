@@ -447,15 +447,9 @@ code {
   text-align: center;
 }
 
-/* A hairline and a soft drop, drawn as shadows rather than a border so they sit
-   outside the circle without shrinking the image.
-
-   Deliberately not a wider ring: profile.jpg is a blue disc on a white square,
-   and the disc is inset about 6% of the radius, so clipping the square to a
-   circle already leaves a white band ~15px wide at this size. That band is the
-   mat. Stacking a --surface ring on top of it gave a double rim that read as a
-   hard white outline in dark mode. If the photo is ever recropped so the disc
-   reaches the edge, a wider ring becomes available again. */
+/* A thin mat, a hairline and a soft drop, drawn as shadows rather than a border
+   so they sit outside the circle without shrinking the image. The mat is
+   --surface, so it stays quiet in the dark theme. */
 .hero-avatar {
   width: 240px;
   height: 240px;
@@ -463,7 +457,8 @@ code {
   border-radius: 50%;
   overflow: hidden;
   background: var(--bg-muted);
-  box-shadow: 0 0 0 1px var(--border), var(--avatar-shadow);
+  box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--border),
+    var(--avatar-shadow);
 }
 
 .hero-avatar img {

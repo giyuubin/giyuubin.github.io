@@ -9,7 +9,9 @@ the corners are never visible. Keep it square and around **480×480** — that i
 2× the display size, which covers high-DPI screens without shipping a photo
 far larger than anything the page can show.
 
-To replace it, drop in a new square image and re-optimise:
+To replace it, drop in a new square image, re-optimise, and raise the `?v=` number
+on `avatar` in `profile.json`. Without that, browsers keep showing the old photo
+from their cache:
 
 ```sh
 npx sharp-cli -i original.png -o profile.jpg \
@@ -17,7 +19,9 @@ npx sharp-cli -i original.png -o profile.jpg \
   jpeg --quality 86 --mozjpeg
 ```
 
-The current file went 1080×1080 PNG (573 KB) → 480×480 JPEG (25 KB) this way.
+The current file is a 620px square cut from a 1800×2400 photo, framed to keep both
+the face and the stone statue inside the circle, then reduced to 480×480. Strip
+metadata when replacing it: phone photos can carry a location.
 
 If this file is missing the hero falls back to a circle showing the `initials`
 from `assets/data/profile.json`, so a broken image never appears.
