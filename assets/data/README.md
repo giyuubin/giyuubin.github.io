@@ -18,7 +18,7 @@ brings both back — no HTML edits needed.
 
 Object. `avatar` points at `/assets/img/profile.jpg`; if that file is missing,
 the site falls back to a circle with `initials` in it. `bio` is an array of
-paragraphs. `email` also appears in every page's footer. `social[].icon` accepts `envelope` and `github` (inline SVG — add
+paragraphs. `email` also appears in every page's footer. `social[].icon` accepts `envelope`, `github`, and `google-scholar` (inline SVG — add
 new icons to the `ICONS` map in `assets/js/render.js`).
 
 ## `news.json`

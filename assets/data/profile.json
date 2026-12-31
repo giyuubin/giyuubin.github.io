@@ -39,6 +39,11 @@
       "icon": "github",
       "link": "https://github.com/giyuubin",
       "label": "GitHub"
+    },
+    {
+      "icon": "google-scholar",
+      "link": "https://scholar.google.com/citations?user=b1MAubkAAAAJ",
+      "label": "Google Scholar"
     }
   ],
   "email": "giyuubin@gachon.ac.kr"
